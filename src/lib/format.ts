@@ -19,8 +19,16 @@ export function formatLkr(amount: number, compact = false): string {
 export function formatCompact(amount: number): string {
   const abs = Math.abs(amount)
   const sign = amount < 0 ? '-' : ''
-  if (abs >= 1_000_000) return `${sign}${(abs / 1_000_000).toFixed(abs >= 10_000_000 ? 0 : 1)}M`
-  if (abs >= 1000) return `${sign}${(abs / 1000).toFixed(abs >= 10_000 ? 0 : 1)}K`
+  if (abs >= 1_000_000) {
+    const millions = abs / 1_000_000
+    const digits = abs >= 10_000_000 || Number.isInteger(millions) ? 0 : 1
+    return `${sign}${millions.toFixed(digits)}M`
+  }
+  if (abs >= 1000) {
+    const thousands = abs / 1000
+    const digits = Number.isInteger(thousands) ? 0 : 1
+    return `${sign}${thousands.toFixed(digits)}K`
+  }
   return `${sign}${lkrFull.format(abs)}`
 }
 

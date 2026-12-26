@@ -6,6 +6,7 @@ import { HeaderBar } from './components/HeaderBar'
 import { HomeChartCard } from './components/HomeChartCard'
 import { Ledger } from './components/Ledger'
 import { LoginScreen } from './components/LoginScreen'
+import { ReportSheet } from './components/ReportSheet'
 import { SummaryPanel } from './components/SummaryPanel'
 import { WalletSwitcher } from './components/WalletSwitcher'
 import { useAuth } from './hooks/useAuth'
@@ -36,6 +37,7 @@ export default function App() {
   const [editing, setEditing] = useState<TripEntry | null>(null)
   const [exporting, setExporting] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
+  const [reportFile, setReportFile] = useState<{ blob: Blob; filename: string } | null>(null)
 
   const days = useMemo(() => tripDayKeys(trip.entries), [trip.entries])
   const scopedEntries = useMemo(
@@ -86,12 +88,13 @@ export default function App() {
     setExporting(true)
     setActionError(null)
     try {
-      const { downloadTripReport } = await import('./lib/pdf')
-      await downloadTripReport({
+      const { createTripReport } = await import('./lib/pdf')
+      const report = await createTripReport({
         entries: walletEntries,
         budget: trip.budget,
         walletScope,
       })
+      setReportFile(report)
     } catch (error) {
       setActionError(error instanceof Error ? error.message : 'Could not export the PDF.')
     } finally {
@@ -154,6 +157,14 @@ export default function App() {
         onSave={handleSave}
         onDelete={trip.deleteEntry}
       />
+      {reportFile ? (
+        <ReportSheet
+          blob={reportFile.blob}
+          filename={reportFile.filename}
+          onClose={() => setReportFile(null)}
+          onError={setActionError}
+        />
+      ) : null}
     </div>
   )
 }

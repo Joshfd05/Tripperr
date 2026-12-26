@@ -1,4 +1,4 @@
-import { formatCompact } from '../lib/format'
+import { formatLkr } from '../lib/format'
 import type { CenterMode, DonutSegment } from '../types'
 
 type DonutRingProps = {
@@ -23,6 +23,8 @@ export function DonutRing({
   const gap = 12
   const cap = stroke
   const total = segments.reduce((sum, segment) => sum + segment.value, 0)
+  const centerValue = centerMode === 'cash' ? cashLeft : totalSpent
+  const centerLabel = formatLkr(centerValue)
   const usable =
     segments.length > 1 ? Math.max(circumference - segments.length * (gap + cap), 0) : circumference
   const lengths = segments.map((segment) =>
@@ -68,8 +70,12 @@ export function DonutRing({
         onClick={onToggleCenter}
         className="absolute inset-0 m-auto flex h-36 w-36 flex-col items-center justify-center rounded-full"
       >
-        <span className="text-3xl font-bold tracking-tight text-palladian">
-          Rs. {formatCompact(centerMode === 'cash' ? cashLeft : totalSpent)}
+        <span
+          className={`font-bold tracking-tight text-palladian ${
+            centerLabel.length > 11 ? 'text-2xl' : 'text-3xl'
+          }`}
+        >
+          {centerLabel}
         </span>
         <span className="mt-1 text-xs font-medium uppercase tracking-[0.16em] text-oatmeal">
           {centerMode === 'cash' ? 'Cash Left' : 'Total Spent'}

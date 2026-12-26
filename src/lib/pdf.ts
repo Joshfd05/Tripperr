@@ -27,11 +27,16 @@ function nextY(doc: PdfDoc, fallback: number): number {
   return (doc.lastAutoTable?.finalY ?? fallback) + 10
 }
 
-export async function downloadTripReport(options: {
+export type TripReportFile = {
+  blob: Blob
+  filename: string
+}
+
+export async function createTripReport(options: {
   entries: TripEntry[]
   budget: number
   walletScope: WalletScope
-}): Promise<void> {
+}): Promise<TripReportFile> {
   const { entries, budget, walletScope } = options
   const received = sumByType(entries, 'income')
   const spent = sumByType(entries, 'expense')
@@ -71,7 +76,7 @@ export async function downloadTripReport(options: {
     head: [['KPI', 'Value']],
     body: [
       ['Estimated Budget', formatLkr(budget)],
-      ['% of Budget Used', `${usedPct.toFixed(1)}%`],
+      ['Percentage of budget used', `${usedPct.toFixed(1)}%`],
       ['Total Money Received', formatLkr(received)],
       ['Total Spent', formatLkr(spent)],
       ['Net Remaining Balance', formatLkr(remaining)],
@@ -80,7 +85,7 @@ export async function downloadTripReport(options: {
 
   autoTable(doc, {
     startY: nextY(doc, 220),
-    head: [['Category', 'Amount', '% of Spend']],
+    head: [['Category', 'Amount', 'Percentage of spend']],
     body: Object.entries(categories)
       .filter(([, amount]) => amount > 0)
       .map(([category, amount]) => [
@@ -130,5 +135,8 @@ export async function downloadTripReport(options: {
     },
   })
 
-  doc.save(`Tripperr-Report-${today}.pdf`)
+  return {
+    blob: doc.output('blob'),
+    filename: `Tripperr-Report-${today}.pdf`,
+  }
 }
