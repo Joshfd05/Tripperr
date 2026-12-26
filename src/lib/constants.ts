@@ -1,16 +1,20 @@
-export const APP_NAME = 'Galle Trip Money'
+export const APP_NAME = 'Tripperr'
 export const TRIP_START_LABEL = 'Dec 27, 2026'
 export const TRIP_DAYS = ['2026-12-27', '2026-12-28', '2026-12-29'] as const
 export const TRIP_TIMEZONE = 'Asia/Colombo'
 export const DEFAULT_BUDGET = 70000
 export const BUDGET_KEY = 'estimated_budget'
 
-export const ALLOWED_EMAILS = [
-  'jethrof936@gmail.com',
-  'fernandojoshua102@gmail.com',
-  'chandifernando@gmail.com',
-  'ajithfkumara@gmail.com',
+export const FAMILY_MEMBERS = [
+  { email: 'fernandojoshua102@gmail.com', name: 'Ayya' },
+  { email: 'jethrof936@gmail.com', name: 'Mallla' },
+  { email: 'chandifernando@gmail.com', name: 'Amma' },
+  { email: 'ajithfkumara@gmail.com', name: 'Appachchi' },
 ] as const
+
+export const ALLOWED_EMAILS = FAMILY_MEMBERS.map((member) => member.email)
+
+export const PEOPLE = ['Ayya', 'Mallla', 'Amma', 'Appachchi', 'Shared'] as const
 
 export const EXPENSE_CATEGORIES = [
   'Transport',
@@ -29,8 +33,6 @@ export const INCOME_CATEGORIES = [
   'Personal Cash',
   'Other',
 ] as const
-
-export const PEOPLE = ['Me', 'Brother', 'Mom', 'Dad', 'Shared'] as const
 
 export const CATEGORY_COLORS: Record<string, string> = {
   Transport: '#FFB162',

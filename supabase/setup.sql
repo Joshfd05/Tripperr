@@ -1,4 +1,4 @@
--- Galle Trip Money
+-- Tripperr
 -- Run this in the Supabase SQL editor if the tables, grants, RLS, or Realtime
 -- publication still need to be created or tightened.
 

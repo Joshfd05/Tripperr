@@ -1,6 +1,13 @@
 import { Search } from 'lucide-react'
 import { CATEGORY_COLORS } from '../lib/constants'
-import { colomboDateKey, formatDayHeading, formatLkr, formatTime } from '../lib/format'
+import {
+  colomboDateKey,
+  displayPerson,
+  familyName,
+  formatDayHeading,
+  formatLkr,
+  formatTime,
+} from '../lib/format'
 import type { LedgerFilter, TripEntry } from '../types'
 
 type LedgerProps = {
@@ -17,7 +24,14 @@ export function Ledger({ entries, filter, query, onFilter, onQuery, onSelect }: 
   const visible = entries.filter((entry) => {
     if (filter !== 'all' && entry.type !== filter) return false
     if (!normalized) return true
-    return [entry.title, entry.category, entry.person, entry.note ?? '', String(entry.amount)]
+    return [
+      entry.title,
+      entry.category,
+      displayPerson(entry.person, entry.created_by_email),
+      familyName(entry.created_by_email),
+      entry.note ?? '',
+      String(entry.amount),
+    ]
       .join(' ')
       .toLowerCase()
       .includes(normalized)
@@ -57,7 +71,7 @@ export function Ledger({ entries, filter, query, onFilter, onQuery, onSelect }: 
         <input
           value={query}
           onChange={(event) => onQuery(event.target.value)}
-          placeholder="Search title, person, category"
+          placeholder="Search title, person, who added"
           className="w-full bg-transparent text-sm text-palladian outline-none placeholder:text-oatmeal/50"
         />
       </label>
@@ -106,8 +120,9 @@ export function Ledger({ entries, filter, query, onFilter, onQuery, onSelect }: 
                             {entry.title}
                           </span>
                           <span className="block truncate text-xs text-oatmeal">
-                            {entry.category} · {entry.person} · {entry.wallet === 'purse' ? 'Purse' : 'Trip Fund'} ·{' '}
-                            {formatTime(entry.entry_date)}
+                            {entry.category} · {displayPerson(entry.person, entry.created_by_email)} ·{' '}
+                            {entry.wallet === 'purse' ? 'Purse' : 'Trip Fund'} · Added by{' '}
+                            {familyName(entry.created_by_email)} · {formatTime(entry.entry_date)}
                           </span>
                         </span>
                         <span

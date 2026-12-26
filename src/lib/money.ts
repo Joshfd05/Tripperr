@@ -4,7 +4,7 @@ import {
   EXPENSE_CATEGORIES,
   TRIP_DAYS,
 } from './constants'
-import { colomboDateKey } from './format'
+import { colomboDateKey, displayPerson } from './format'
 import type {
   DayScope,
   DonutSegment,
@@ -49,7 +49,8 @@ export function personIncomeTotals(entries: TripEntry[]): Record<string, number>
   const totals: Record<string, number> = {}
   for (const entry of entries) {
     if (entry.type !== 'income') continue
-    totals[entry.person] = (totals[entry.person] ?? 0) + entry.amount
+    const person = displayPerson(entry.person, entry.created_by_email)
+    totals[person] = (totals[person] ?? 0) + entry.amount
   }
   return totals
 }
@@ -58,7 +59,8 @@ export function personExpenseTotals(entries: TripEntry[]): Record<string, number
   const totals: Record<string, number> = {}
   for (const entry of entries) {
     if (entry.type !== 'expense') continue
-    totals[entry.person] = (totals[entry.person] ?? 0) + entry.amount
+    const person = displayPerson(entry.person, entry.created_by_email)
+    totals[person] = (totals[person] ?? 0) + entry.amount
   }
   return totals
 }

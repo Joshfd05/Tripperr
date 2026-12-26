@@ -50,7 +50,7 @@ export default function App() {
   if (auth.loading) {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-ink text-oatmeal">
-        Loading Galle Trip Money…
+        Loading Tripperr…
       </div>
     )
   }
@@ -149,6 +149,7 @@ export default function App() {
         open={sheetOpen}
         type={sheetType}
         entry={editing}
+        currentEmail={auth.user?.email ?? ''}
         onClose={() => setSheetOpen(false)}
         onSave={handleSave}
         onDelete={trip.deleteEntry}

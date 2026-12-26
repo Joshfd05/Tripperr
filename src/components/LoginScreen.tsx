@@ -20,9 +20,11 @@ export function LoginScreen({ configured, error, onGoogleSignIn }: LoginScreenPr
     <div className="flex min-h-dvh items-center justify-center bg-ink px-4 py-10">
       <div className="w-full max-w-lg">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-navy text-flame shadow-lg shadow-black/30">
-            <span className="text-xl font-bold">GT</span>
-          </div>
+          <img
+            src="/logo.png"
+            alt="Tripperr"
+            className="mx-auto mb-4 h-24 w-24 rounded-[1.75rem] object-cover shadow-lg shadow-black/30"
+          />
           <h1 className="text-3xl font-semibold tracking-tight text-palladian">{APP_NAME}</h1>
           <p className="mt-2 text-sm text-oatmeal">Family trip · {TRIP_START_LABEL} · LKR</p>
         </div>

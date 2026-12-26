@@ -1,5 +1,6 @@
 import { FileDown, LogOut } from 'lucide-react'
 import { APP_NAME } from '../lib/constants'
+import { familyName } from '../lib/format'
 
 type HeaderBarProps = {
   email: string
@@ -12,9 +13,14 @@ export function HeaderBar({ email, exporting, onExport, onSignOut }: HeaderBarPr
   return (
     <header className="sticky top-0 z-30 border-b border-line/70 bg-abyss/90 px-4 py-3 backdrop-blur-md">
       <div className="mx-auto flex max-w-lg items-center gap-3">
+        <img
+          src="/logo.png"
+          alt=""
+          className="h-10 w-10 shrink-0 rounded-xl object-cover"
+        />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-palladian">{APP_NAME}</p>
-          <p className="truncate text-xs text-oatmeal">{email}</p>
+          <p className="truncate text-xs text-oatmeal">{familyName(email)}</p>
         </div>
         <button
           type="button"

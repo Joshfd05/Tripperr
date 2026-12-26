@@ -5,34 +5,49 @@ import {
   INCOME_CATEGORIES,
   PEOPLE,
 } from '../lib/constants'
-import { fromDatetimeLocalValue, parseAmount, toDatetimeLocalValue } from '../lib/format'
+import {
+  displayPerson,
+  familyName,
+  fromDatetimeLocalValue,
+  parseAmount,
+  toDatetimeLocalValue,
+} from '../lib/format'
 import type { EntryType, TripEntry, TripEntryInput, Wallet } from '../types'
 
 type EntrySheetProps = {
   open: boolean
   type: EntryType
   entry: TripEntry | null
+  currentEmail: string
   onClose: () => void
   onSave: (input: TripEntryInput) => Promise<void>
   onDelete?: (id: string) => Promise<void>
 }
 
-const emptyForm = (type: EntryType): TripEntryInput => ({
+const emptyForm = (type: EntryType, currentEmail: string): TripEntryInput => ({
   type,
   wallet: 'trip_fund',
   title: '',
   amount: 0,
   category: type === 'expense' ? 'Food' : 'Contribution',
-  person: 'Me',
+  person: familyName(currentEmail),
   note: null,
   entry_date: new Date().toISOString(),
 })
 
-export function EntrySheet({ open, type, entry, onClose, onSave, onDelete }: EntrySheetProps) {
+export function EntrySheet({
+  open,
+  type,
+  entry,
+  currentEmail,
+  onClose,
+  onSave,
+  onDelete,
+}: EntrySheetProps) {
   const [amount, setAmount] = useState('')
   const [title, setTitle] = useState('')
-  const [category, setCategory] = useState(emptyForm(type).category)
-  const [person, setPerson] = useState('Me')
+  const [category, setCategory] = useState(emptyForm(type, currentEmail).category)
+  const [person, setPerson] = useState(familyName(currentEmail))
   const [wallet, setWallet] = useState<Wallet>('trip_fund')
   const [when, setWhen] = useState('')
   const [note, setNote] = useState('')
@@ -49,12 +64,12 @@ export function EntrySheet({ open, type, entry, onClose, onSave, onDelete }: Ent
       setAmount(String(entry.amount))
       setTitle(entry.title)
       setCategory(entry.category)
-      setPerson(entry.person)
+      setPerson(displayPerson(entry.person, entry.created_by_email))
       setWallet(entry.wallet)
       setWhen(toDatetimeLocalValue(entry.entry_date))
       setNote(entry.note ?? '')
     } else {
-      const next = emptyForm(type)
+      const next = emptyForm(type, currentEmail)
       setAmount('')
       setTitle('')
       setCategory(next.category)
@@ -65,7 +80,7 @@ export function EntrySheet({ open, type, entry, onClose, onSave, onDelete }: Ent
     }
     setConfirmDelete(false)
     setError(null)
-  }, [open, entry, type])
+  }, [open, entry, type, currentEmail])
 
   if (!open) return null
 
@@ -164,6 +179,16 @@ export function EntrySheet({ open, type, entry, onClose, onSave, onDelete }: Ent
             </Chip>
           ))}
         </ChipGroup>
+
+        {entry ? (
+          <p className="mb-3 rounded-2xl border border-line bg-abyss px-3 py-2 text-sm text-oatmeal">
+            Added by {familyName(entry.created_by_email)}
+          </p>
+        ) : (
+          <p className="mb-3 rounded-2xl border border-line bg-abyss px-3 py-2 text-sm text-oatmeal">
+            Adding as {familyName(currentEmail)}
+          </p>
+        )}
 
         <ChipGroup label="Person">
           {PEOPLE.map((item) => (

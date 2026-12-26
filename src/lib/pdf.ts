@@ -4,7 +4,15 @@ import {
   APP_NAME,
   TRIP_START_LABEL,
 } from './constants'
-import { formatLkr, formatStamp, formatTime, formatDayHeading, colomboDateKey } from './format'
+import {
+  colomboDateKey,
+  displayPerson,
+  familyName,
+  formatDayHeading,
+  formatLkr,
+  formatStamp,
+  formatTime,
+} from './format'
 import {
   categoryTotals,
   personIncomeTotals,
@@ -98,7 +106,7 @@ export async function downloadTripReport(options: {
   let running = 0
   autoTable(doc, {
     startY: nextY(doc, 400),
-    head: [['Date', 'Time', 'Type', 'Title', 'Category', 'Person', 'Wallet', 'Amount', 'Balance']],
+    head: [['Date', 'Time', 'Type', 'Title', 'Category', 'Person', 'Added by', 'Wallet', 'Amount', 'Balance']],
     body: chronological.map((entry) => {
       running += entry.type === 'income' ? entry.amount : -entry.amount
       return [
@@ -107,19 +115,20 @@ export async function downloadTripReport(options: {
         entry.type === 'income' ? 'Income' : 'Expense',
         entry.title,
         entry.category,
-        entry.person,
+        displayPerson(entry.person, entry.created_by_email),
+        familyName(entry.created_by_email),
         entry.wallet === 'trip_fund' ? 'Trip Fund' : 'Purse',
         `${entry.type === 'income' ? '+' : '-'}${formatLkr(entry.amount)}`,
         formatLkr(running),
       ]
     }),
-    styles: { font: 'helvetica', fontSize: 8, cellPadding: 4 },
+    styles: { font: 'helvetica', fontSize: 7, cellPadding: 3 },
     headStyles: { fillColor: [27, 38, 50], textColor: [238, 233, 223], fontStyle: 'bold' },
     columnStyles: {
-      7: { halign: 'right' },
       8: { halign: 'right' },
+      9: { halign: 'right' },
     },
   })
 
-  doc.save(`Galle-Trip-Report-${today}.pdf`)
+  doc.save(`Tripperr-Report-${today}.pdf`)
 }

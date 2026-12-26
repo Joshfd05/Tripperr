@@ -1,4 +1,4 @@
-import { TRIP_TIMEZONE } from './constants'
+import { FAMILY_MEMBERS, TRIP_TIMEZONE } from './constants'
 
 const lkrFull = new Intl.NumberFormat('en-LK', {
   maximumFractionDigits: 0,
@@ -103,4 +103,17 @@ export function parseAmount(raw: string): number | null {
 
 export function normalizeEmail(email: string | undefined | null): string {
   return (email ?? '').trim().toLowerCase()
+}
+
+export function familyName(email: string | undefined | null): string {
+  const normalized = normalizeEmail(email)
+  return FAMILY_MEMBERS.find((member) => member.email === normalized)?.name ?? (email?.trim() || 'Unknown')
+}
+
+export function displayPerson(person: string, createdByEmail?: string | null): string {
+  if (person === 'Me') return familyName(createdByEmail)
+  if (person === 'Brother') return 'Mallla'
+  if (person === 'Mom') return 'Amma'
+  if (person === 'Dad') return 'Appachchi'
+  return person
 }

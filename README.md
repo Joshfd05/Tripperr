@@ -1,4 +1,4 @@
-# Galle Trip Money
+# Tripperr
 
 Mobile-first family trip ledger for Galle, starting 27 Dec 2026. Amounts are in Sri Lankan Rupees (LKR). Data syncs through Supabase so the same trip is live on phone and laptop.
 
@@ -58,4 +58,4 @@ npm run dev
 - Income and expense entry, edit, and delete
 - Date-grouped ledger with search
 - Person and category summaries
-- PDF export: `Galle-Trip-Report-YYYY-MM-DD.pdf`
+- PDF export: `Tripperr-Report-YYYY-MM-DD.pdf`
