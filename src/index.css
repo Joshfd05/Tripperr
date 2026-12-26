@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #141416;
+  --color-abyss: #1b2632;
+  --color-navy: #2c3b4d;
+  --color-navy-soft: #243444;
+  --color-line: #3a4b5e;
+  --color-oatmeal: #c9c1b1;
+  --color-palladian: #eee9df;
+  --color-flame: #ffb162;
+  --color-truffle: #a35139;
+  --color-mint: #8fcb9b;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: #141416;
+  color: #eee9df;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100dvh;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.85);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
