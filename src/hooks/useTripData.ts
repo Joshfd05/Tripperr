@@ -12,7 +12,11 @@ function mapEntry(row: Record<string, unknown>): TripEntry {
   return {
     id: String(row.id),
     type: row.type === 'income' ? 'income' : 'expense',
-    wallet: row.wallet === 'purse' ? 'purse' : 'trip_fund',
+    wallet: row.wallet === 'wallet' || row.wallet === 'purse' ? 'wallet' : 'trip_fund',
+    wallet_owner:
+      row.wallet === 'wallet' || row.wallet === 'purse'
+        ? ((row.wallet_owner as TripEntry['wallet_owner']) ?? null)
+        : null,
     title: String(row.title ?? ''),
     amount: toAmount(row.amount),
     category: String(row.category ?? 'Other'),

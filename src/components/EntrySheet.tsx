@@ -4,6 +4,7 @@ import {
   EXPENSE_CATEGORIES,
   INCOME_CATEGORIES,
   PEOPLE,
+  WALLET_OWNERS,
 } from '../lib/constants'
 import {
   displayPerson,
@@ -12,43 +13,57 @@ import {
   parseAmount,
   toDatetimeLocalValue,
 } from '../lib/format'
-import type { EntryType, TripEntry, TripEntryInput, Wallet } from '../types'
+import { isWalletOwner } from '../lib/money'
+import type { EntryType, TripEntry, TripEntryInput, Wallet, WalletOwner, WalletScope } from '../types'
 
 type EntrySheetProps = {
   open: boolean
   type: EntryType
   entry: TripEntry | null
   currentEmail: string
+  walletScope: WalletScope
   onClose: () => void
   onSave: (input: TripEntryInput) => Promise<void>
   onDelete?: (id: string) => Promise<void>
 }
 
-const emptyForm = (type: EntryType, currentEmail: string): TripEntryInput => ({
-  type,
-  wallet: 'trip_fund',
-  title: '',
-  amount: 0,
-  category: type === 'expense' ? 'Food' : 'Contribution',
-  person: familyName(currentEmail),
-  note: null,
-  entry_date: new Date().toISOString(),
-})
+function defaultOwner(scope: WalletScope, currentEmail: string): WalletOwner {
+  if (isWalletOwner(scope)) return scope
+  const name = familyName(currentEmail)
+  return isWalletOwner(name) ? name : 'Ayya'
+}
+
+const emptyForm = (type: EntryType, currentEmail: string, walletScope: WalletScope): TripEntryInput => {
+  const owner = isWalletOwner(walletScope) ? walletScope : null
+  return {
+    type,
+    wallet: owner ? 'wallet' : 'trip_fund',
+    wallet_owner: owner,
+    title: '',
+    amount: 0,
+    category: type === 'expense' ? 'Food' : 'Contribution',
+    person: owner ?? familyName(currentEmail),
+    note: null,
+    entry_date: new Date().toISOString(),
+  }
+}
 
 export function EntrySheet({
   open,
   type,
   entry,
   currentEmail,
+  walletScope,
   onClose,
   onSave,
   onDelete,
 }: EntrySheetProps) {
   const [amount, setAmount] = useState('')
   const [title, setTitle] = useState('')
-  const [category, setCategory] = useState(emptyForm(type, currentEmail).category)
+  const [category, setCategory] = useState(emptyForm(type, currentEmail, walletScope).category)
   const [person, setPerson] = useState(familyName(currentEmail))
   const [wallet, setWallet] = useState<Wallet>('trip_fund')
+  const [walletOwner, setWalletOwner] = useState<WalletOwner>(defaultOwner(walletScope, currentEmail))
   const [when, setWhen] = useState('')
   const [note, setNote] = useState('')
   const [saving, setSaving] = useState(false)
@@ -66,21 +81,23 @@ export function EntrySheet({
       setCategory(entry.category)
       setPerson(displayPerson(entry.person, entry.created_by_email))
       setWallet(entry.wallet)
+      setWalletOwner(entry.wallet_owner ?? defaultOwner(walletScope, currentEmail))
       setWhen(toDatetimeLocalValue(entry.entry_date))
       setNote(entry.note ?? '')
     } else {
-      const next = emptyForm(type, currentEmail)
+      const next = emptyForm(type, currentEmail, walletScope)
       setAmount('')
       setTitle('')
       setCategory(next.category)
       setPerson(next.person)
       setWallet(next.wallet)
+      setWalletOwner(next.wallet_owner ?? defaultOwner(walletScope, currentEmail))
       setWhen(toDatetimeLocalValue(next.entry_date))
       setNote('')
     }
     setConfirmDelete(false)
     setError(null)
-  }, [open, entry, type, currentEmail])
+  }, [open, entry, type, currentEmail, walletScope])
 
   if (!open) return null
 
@@ -101,6 +118,7 @@ export function EntrySheet({
       await onSave({
         type: activeType,
         wallet,
+        wallet_owner: wallet === 'wallet' ? walletOwner : null,
         title: title.trim(),
         amount: parsed,
         category,
@@ -199,12 +217,27 @@ export function EntrySheet({
         </ChipGroup>
 
         <ChipGroup label="Wallet">
-          <Chip active={wallet === 'trip_fund'} onClick={() => setWallet('trip_fund')}>
+          <Chip
+            active={wallet === 'trip_fund'}
+            onClick={() => {
+              setWallet('trip_fund')
+            }}
+          >
             Trip Fund
           </Chip>
-          <Chip active={wallet === 'purse'} onClick={() => setWallet('purse')}>
-            Purse
-          </Chip>
+          {WALLET_OWNERS.map((owner) => (
+            <Chip
+              key={owner}
+              active={wallet === 'wallet' && walletOwner === owner}
+              onClick={() => {
+                setWallet('wallet')
+                setWalletOwner(owner)
+                setPerson(owner)
+              }}
+            >
+              {owner} Wallet
+            </Chip>
+          ))}
         </ChipGroup>
 
         <label className="mb-3 block">

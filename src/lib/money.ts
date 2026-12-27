@@ -9,13 +9,24 @@ import type {
   DayScope,
   DonutSegment,
   TripEntry,
+  WalletOwner,
   WalletScope,
 } from '../types'
+import { WALLET_OWNERS } from './constants'
+
+export function isWalletOwner(value: string): value is WalletOwner {
+  return (WALLET_OWNERS as readonly string[]).includes(value)
+}
+
+export function walletLabel(entry: Pick<TripEntry, 'wallet' | 'wallet_owner'>): string {
+  if (entry.wallet === 'trip_fund') return 'Trip Fund'
+  return `${entry.wallet_owner ?? 'Personal'} Wallet`
+}
 
 export function matchesWallet(entry: TripEntry, scope: WalletScope): boolean {
   if (scope === 'all') return true
   if (scope === 'trip_fund') return entry.wallet === 'trip_fund'
-  return entry.wallet === 'purse'
+  return entry.wallet === 'wallet' && entry.wallet_owner === scope
 }
 
 export function matchesDay(entry: TripEntry, day: DayScope): boolean {
@@ -118,6 +129,6 @@ export function tripDayKeys(entries: TripEntry[]): string[] {
 
 export function walletScopeLabel(scope: WalletScope): string {
   if (scope === 'trip_fund') return 'Trip Fund'
-  if (scope === 'purse') return 'Purse Only'
-  return 'All (+ Purse)'
+  if (scope === 'all') return 'All wallets'
+  return `${scope} Wallet`
 }

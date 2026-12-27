@@ -1,6 +1,7 @@
 export type EntryType = 'income' | 'expense'
-export type Wallet = 'trip_fund' | 'purse'
-export type WalletScope = 'trip_fund' | 'all' | 'purse'
+export type Wallet = 'trip_fund' | 'wallet'
+export type WalletOwner = 'Ayya' | 'Mallla' | 'Amma' | 'Appachchi'
+export type WalletScope = 'trip_fund' | 'all' | WalletOwner
 export type DayScope = 'all' | string
 export type LedgerFilter = 'all' | 'expense' | 'income'
 export type CenterMode = 'cash' | 'spent'
@@ -9,6 +10,7 @@ export type TripEntry = {
   id: string
   type: EntryType
   wallet: Wallet
+  wallet_owner: WalletOwner | null
   title: string
   amount: number
   category: string
@@ -22,6 +24,7 @@ export type TripEntry = {
 export type TripEntryInput = {
   type: EntryType
   wallet: Wallet
+  wallet_owner: WalletOwner | null
   title: string
   amount: number
   category: string

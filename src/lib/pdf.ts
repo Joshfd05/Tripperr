@@ -17,6 +17,7 @@ import {
   categoryTotals,
   personIncomeTotals,
   sumByType,
+  walletLabel,
   walletScopeLabel,
 } from './money'
 import type { TripEntry, WalletScope } from '../types'
@@ -122,7 +123,7 @@ export async function createTripReport(options: {
         entry.category,
         displayPerson(entry.person, entry.created_by_email),
         familyName(entry.created_by_email),
-        entry.wallet === 'trip_fund' ? 'Trip Fund' : 'Purse',
+        walletLabel(entry),
         `${entry.type === 'income' ? '+' : '-'}${formatLkr(entry.amount)}`,
         formatLkr(running),
       ]

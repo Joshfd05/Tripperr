@@ -8,6 +8,7 @@ import {
   formatLkr,
   formatTime,
 } from '../lib/format'
+import { walletLabel } from '../lib/money'
 import type { LedgerFilter, TripEntry } from '../types'
 
 type LedgerProps = {
@@ -29,6 +30,7 @@ export function Ledger({ entries, filter, query, onFilter, onQuery, onSelect }: 
       entry.category,
       displayPerson(entry.person, entry.created_by_email),
       familyName(entry.created_by_email),
+      walletLabel(entry),
       entry.note ?? '',
       String(entry.amount),
     ]
@@ -121,7 +123,7 @@ export function Ledger({ entries, filter, query, onFilter, onQuery, onSelect }: 
                           </span>
                           <span className="block truncate text-xs text-oatmeal">
                             {entry.category} · {displayPerson(entry.person, entry.created_by_email)} ·{' '}
-                            {entry.wallet === 'purse' ? 'Purse' : 'Trip Fund'} · Added by{' '}
+                            {walletLabel(entry)} · Added by{' '}
                             {familyName(entry.created_by_email)} · {formatTime(entry.entry_date)}
                           </span>
                         </span>

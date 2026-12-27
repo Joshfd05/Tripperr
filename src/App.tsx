@@ -153,6 +153,7 @@ export default function App() {
         type={sheetType}
         entry={editing}
         currentEmail={auth.user?.email ?? ''}
+        walletScope={walletScope}
         onClose={() => setSheetOpen(false)}
         onSave={handleSave}
         onDelete={trip.deleteEntry}

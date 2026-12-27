@@ -15,6 +15,7 @@ export const FAMILY_MEMBERS = [
 export const ALLOWED_EMAILS = FAMILY_MEMBERS.map((member) => member.email)
 
 export const PEOPLE = ['Ayya', 'Mallla', 'Amma', 'Appachchi', 'Shared'] as const
+export const WALLET_OWNERS = ['Ayya', 'Mallla', 'Amma', 'Appachchi'] as const
 
 export const EXPENSE_CATEGORIES = [
   'Transport',
@@ -48,6 +49,5 @@ export const CASH_LEFT_COLOR = '#8FCB9B'
 
 export const WALLET_SCOPES = [
   { id: 'trip_fund', label: 'Trip Fund' },
-  { id: 'all', label: 'All (+ Purse)' },
-  { id: 'purse', label: 'Purse Only' },
+  { id: 'all', label: 'All' },
 ] as const

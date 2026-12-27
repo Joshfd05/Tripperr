@@ -5,7 +5,11 @@
 create table if not exists public.trip_entries (
   id uuid primary key default gen_random_uuid(),
   type text not null check (type in ('income', 'expense')),
-  wallet text not null check (wallet in ('trip_fund', 'purse')),
+  wallet text not null check (wallet in ('trip_fund', 'wallet')),
+  wallet_owner text check (
+    wallet_owner is null
+    or wallet_owner in ('Ayya', 'Mallla', 'Amma', 'Appachchi')
+  ),
   title text not null,
   amount numeric not null check (amount > 0),
   category text not null,
