@@ -51,7 +51,11 @@ export default function App() {
 
   if (auth.loading) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-ink text-oatmeal">
+      <div className="flex min-h-dvh items-center justify-center bg-ink pt-[env(safe-area-inset-top)] text-oatmeal">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-x-0 top-0 z-20 h-[max(12px,env(safe-area-inset-top))] bg-ink"
+        />
         Loading Tripperr…
       </div>
     )

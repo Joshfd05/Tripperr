@@ -11,7 +11,7 @@ type HeaderBarProps = {
 
 export function HeaderBar({ email, exporting, onExport, onSignOut }: HeaderBarProps) {
   return (
-    <header className="sticky top-0 z-30 border-b border-line/70 bg-abyss/90 px-4 py-3 backdrop-blur-md">
+    <header className="sticky top-0 z-30 w-full border-b border-line bg-abyss px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
       <div className="mx-auto flex max-w-lg items-center gap-3">
         <img
           src="/logo.png"
