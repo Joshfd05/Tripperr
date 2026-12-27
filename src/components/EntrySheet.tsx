@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Trash2, X } from 'lucide-react'
 import {
   EXPENSE_CATEGORIES,
@@ -69,6 +69,8 @@ export function EntrySheet({
   const [saving, setSaving] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const headerRef = useRef<HTMLDivElement>(null)
+  const [headerHeight, setHeaderHeight] = useState(0)
 
   const activeType = entry?.type ?? type
   const categories = activeType === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES
@@ -126,6 +128,26 @@ export function EntrySheet({
     setError(null)
   }, [open, entry, type, currentEmail, walletScope])
 
+  useLayoutEffect(() => {
+    if (!open) return
+    const node = headerRef.current
+    if (!node) return
+
+    const update = () => setHeaderHeight(node.getBoundingClientRect().height)
+    update()
+
+    const observer = new ResizeObserver(update)
+    observer.observe(node)
+    window.addEventListener('resize', update)
+    window.visualViewport?.addEventListener('resize', update)
+
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', update)
+      window.visualViewport?.removeEventListener('resize', update)
+    }
+  }, [open])
+
   if (!open) return null
 
   async function handleSubmit(event: FormEvent) {
@@ -179,9 +201,9 @@ export function EntrySheet({
       <button type="button" className="absolute inset-0" aria-label="Close" onClick={onClose} />
       <form
         onSubmit={(event) => void handleSubmit(event)}
-        className="relative z-10 flex h-full max-h-full min-h-0 w-full min-w-0 max-w-lg flex-col overflow-hidden bg-navy sm:h-auto sm:max-h-[min(92dvh,100%)] sm:rounded-3xl sm:border sm:border-line"
+        className="relative z-10 flex h-full max-h-full min-h-0 w-full min-w-0 max-w-lg flex-col overflow-visible bg-navy sm:h-auto sm:max-h-[min(92dvh,100%)] sm:overflow-hidden sm:rounded-3xl sm:border sm:border-line"
       >
-        <div className="flex shrink-0 items-center justify-between border-b border-line px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-4">
+        <div ref={headerRef} className="sheet-header flex items-center justify-between">
           <h2 className="text-lg font-semibold text-palladian">
             {entry ? 'Edit entry' : activeType === 'expense' ? 'Add expense' : 'Add income'}
           </h2>
@@ -193,6 +215,7 @@ export function EntrySheet({
             <X className="h-4 w-4" />
           </button>
         </div>
+        <div aria-hidden="true" className="sheet-header-spacer" style={{ height: headerHeight }} />
 
         <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-4 py-3">
 

@@ -7,7 +7,7 @@ type ActionBarProps = {
 
 export function ActionBar({ onExpense, onIncome }: ActionBarProps) {
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-abyss px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
+    <div className="app-action-bar">
       <div className="mx-auto grid max-w-lg grid-cols-2 gap-3">
         <button
           type="button"
